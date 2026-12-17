@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>For Bhavani</title>
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg1:#ffe3ec;--bg2:#fff4e6;--deep:#c2255c;--ink:#5e2a40;--card:#ffffffe6}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:'Quicksand',system-ui,sans-serif;color:var(--ink);background:linear-gradient(160deg,var(--bg1),var(--bg2));overflow:hidden}
+  h1,h2{font-family:'Pacifico',cursive;font-weight:400;color:var(--deep);line-height:1.3}
+  #petals{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+  .petal{position:absolute;top:-40px;opacity:.6;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(300deg)}}
+  #app{position:relative;z-index:2;height:100%;max-width:560px;margin:0 auto}
+  .stage{position:absolute;inset:16px 18px 86px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;overflow-y:auto;
+    opacity:0;transform:translateY(16px);pointer-events:none;transition:opacity .7s ease,transform .7s ease}
+  .stage.active{opacity:1;transform:none;pointer-events:auto}
+  .card{background:var(--card);border-radius:22px;padding:20px 22px;box-shadow:0 10px 28px #c2255c1f;width:100%;text-align:left;line-height:1.75;font-size:1.04rem}
+  .card p+p{margin-top:12px}
+  .tag{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;opacity:.6}
+  .small{font-size:.9rem;opacity:.75}
+  .teddy{width:150px;animation:bob 4s ease-in-out infinite}
+  .teddy.big{width:210px}
+  @keyframes bob{50%{transform:translateY(-6px) rotate(-1deg)}}
+  .wave{transform-origin:214px 225px;animation:wave 2.4s ease-in-out infinite}
+  @keyframes wave{50%{transform:rotate(-8deg)}}
+  .row{display:flex;justify-content:center;gap:4px}
+  .tulip{width:46px}
+  /* flip cards */
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}
+  .flip{perspective:700px;height:122px;cursor:pointer}
+  .flip .in{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}
+  .flip.open .in{transform:rotateY(180deg)}
+  .face{position:absolute;inset:0;border-radius:18px;backface-visibility:hidden;display:flex;align-items:center;justify-content:center;padding:10px;font-size:.88rem;line-height:1.35;box-shadow:0 6px 16px #c2255c1f}
+  .front{background:#fff;font-size:1.8rem}
+  .back{background:linear-gradient(135deg,#ffd1e0,#ffe9c9);transform:rotateY(180deg);font-weight:700}
+  /* garden */
+  .garden{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;width:100%}
+  .gt{width:70px;cursor:pointer;transition:transform .25s;transform-origin:50% 100%}
+  .gt:hover{transform:rotate(-6deg) scale(1.08)}
+  .gt.done{filter:saturate(.45);opacity:.65}
+  #bubble{min-height:120px;display:flex;align-items:center;font-weight:600;line-height:1.6}
+  .pop{animation:pop .4s ease}
+  @keyframes pop{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}
+  /* nav */
+  #nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;align-items:center;justify-content:center;gap:14px;padding:14px}
+  button{font:inherit;font-weight:700;border:none;border-radius:999px;padding:11px 22px;cursor:pointer;background:#e8638f;color:#fff;box-shadow:0 6px 14px #c2255c33}
+  button.ghost{background:#fff;color:var(--deep)}
+  button:disabled{opacity:.3;cursor:default}
+  #dots{display:flex;gap:6px}
+  #dots i{width:8px;height:8px;border-radius:50%;background:#f1b9cb;transition:.3s}
+  #dots i.on{background:var(--deep);transform:scale(1.4)}
+  @media (max-width:380px){.teddy{width:120px}.gt{width:58px}.flip{height:112px}}
+</style>
+</head>
+<body>
+<div id="petals"></div>
+<div id="app"></div>
+<div id="nav">
+  <button class="ghost" id="back">←</button>
+  <div id="dots"></div>
+  <button id="next">Next →</button>
+</div>
+
+<script>
+/* ===== Edit if you like ===== */
+const FROM = "Sananda";
+const TO = "Bhavani";
+/* ============================ */
+
+const tulipSVG=(c,d)=>`<svg class="tulip" viewBox="0 0 80 150"><path d="M40 60 C40 100 38 125 40 148" stroke="#4aa86a" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M40 120 C15 115 8 90 12 75 C30 80 40 100 40 120Z" fill="#5bbf7a"/><path d="M40 130 C65 125 72 100 68 88 C50 92 40 108 40 130Z" fill="#6fd08c"/><path d="M14 20 C12 50 24 68 40 68 C56 68 68 50 66 20 C58 30 50 22 40 8 C30 22 22 30 14 20Z" fill="${c}"/><path d="M40 8 C34 30 34 52 40 68 C46 52 46 30 40 8Z" fill="${d}" opacity=".5"/></svg>`;
+const teddySVG=(cls='')=>`<svg class="teddy ${cls}" viewBox="0 0 300 330">
+<ellipse cx="150" cy="315" rx="80" ry="9" fill="#c2255c" opacity=".1"/>
+<circle cx="92" cy="58" r="28" fill="#c98b5a"/><circle cx="92" cy="58" r="15" fill="#f2c7a0"/>
+<circle cx="208" cy="58" r="28" fill="#c98b5a"/><circle cx="208" cy="58" r="15" fill="#f2c7a0"/>
+<ellipse cx="150" cy="235" rx="72" ry="72" fill="#c98b5a"/><ellipse cx="150" cy="245" rx="44" ry="50" fill="#f2c7a0"/>
+<ellipse cx="108" cy="298" rx="30" ry="20" fill="#c98b5a"/><ellipse cx="108" cy="300" rx="16" ry="11" fill="#f2c7a0"/>
+<ellipse cx="192" cy="298" rx="30" ry="20" fill="#c98b5a"/><ellipse cx="192" cy="300" rx="16" ry="11" fill="#f2c7a0"/>
+<ellipse cx="86" cy="225" rx="20" ry="38" fill="#c98b5a" transform="rotate(25 86 225)"/>
+<circle cx="150" cy="105" r="62" fill="#c98b5a"/><ellipse cx="150" cy="125" rx="30" ry="23" fill="#f2c7a0"/>
+<circle cx="126" cy="98" r="7" fill="#3b2030"/><circle cx="174" cy="98" r="7" fill="#3b2030"/>
+<circle cx="128" cy="95" r="2.3" fill="#fff"/><circle cx="176" cy="95" r="2.3" fill="#fff"/>
+<ellipse cx="150" cy="116" rx="9" ry="6.5" fill="#3b2030"/>
+<path d="M150 122 q0 9 -9 10 M150 122 q0 9 9 10" stroke="#3b2030" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+<circle cx="108" cy="122" r="9" fill="#ff7aa2" opacity=".5"/><circle cx="192" cy="122" r="9" fill="#ff7aa2" opacity=".5"/>
+<path d="M120 108 q-3 9 0 12 q4 -3 0 -12Z" fill="#8ad4ff" opacity=".9"/>
+<g class="wave"><ellipse cx="214" cy="225" rx="20" ry="38" fill="#c98b5a" transform="rotate(-25 214 225)"/>
+<g transform="translate(206 120) scale(.8)"><path d="M40 60 C40 100 38 125 40 148" stroke="#4aa86a" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M40 120 C15 115 8 90 12 75 C30 80 40 100 40 120Z" fill="#5bbf7a"/><path d="M14 20 C12 50 24 68 40 68 C56 68 68 50 66 20 C58 30 50 22 40 8 C30 22 22 30 14 20Z" fill="#ff5c8a"/><path d="M40 8 C34 30 34 52 40 68 C46 52 46 30 40 8Z" fill="#c2255c" opacity=".5"/></g>
+<circle cx="224" cy="196" r="14" fill="#c98b5a"/></g>
+<path d="M150 168 l-22 -12 v24Z M150 168 l22 -12 v24Z" fill="#ff7aa2"/><circle cx="150" cy="168" r="7" fill="#d6336c"/></svg>`;
+
+const cols=[["#ff5c8a","#c2255c"],["#ffc2d4","#e8638f"],["#ffb703","#e07a00"],["#b388ff","#6f42c1"],["#ff8fab","#d6336c"]];
+const tulipRow=n=>`<div class="row">${Array.from({length:n},(_,i)=>tulipSVG(...cols[i%cols.length])).join('')}</div>`;
+const card=arr=>`<div class="card">${arr.map(t=>`<p>${t}</p>`).join('')}</div>`;
+
+/* small things: flip cards */
+const small=[
+ ["⏰","Sorry for making you wait on replies, and for being upset when you did."],
+ ["😤","Sorry for the days I was grumpy and made it about you."],
+ ["📱","Sorry for checking if you were online, and for making a double tick feel like a crime."],
+ ["🍽️","Sorry for not asking 'did you eat?' as often as I asked 'where were you?'"],
+ ["🌙","Sorry for the late nights I turned into long fights."],
+ ["📚","Sorry for stealing your study time and your headspace right before exams."]
+];
+/* garden: tap-to-open sorries */
+const garden=[
+ "I asked you to cut off your friends, delete things, and block people. I talked to people in your life and made you ashamed in front of them. I'm sorry for taking the people who were yours.",
+ "When you asked for a break, space, or for me to stop calling, I called from other numbers and wrote again after you said no. I'm sorry I never respected a no.",
+ "I sent messages and a video about hurting myself. My pain was mine to take to real help, not something you should have to carry. I'm sorry I put that on you.",
+ "You said you couldn't sleep in case I texted and you didn't answer in time. I made home a place where you had to stay on guard. I'm sorry.",
+ "I held on to money and plans in a way that made leaving harder for you. I'm sorry I used them as leverage.",
+ "I made you feel watched. I asked for papers and emails when you were already exhausted. I'm sorry you felt cornered."
+];
+
+const pages=[
+ {cover:true},
+ {tag:"Before anything",title:"I'm not asking for anything",body:[
+  "I'm not writing this to ask you to reply, to forgive me, or to come back. I only want to say sorry properly, in plain words, for things I did that I should never have done.",
+  "Read it now, later, or never. Nothing here is owed to me."]},
+ {tag:"The small things",title:"Little sorries 🧸",html:`<p class="small">Tap a card. Teddy wrote them.</p><div class="grid" id="grid"></div>`},
+ {tag:"The questions",title:"The questions that never stopped",body:[
+  "You answered me. You answered again and again. You even swore on your sister.",
+  "And I still came back to it every day like a detective, going through chats and photos and reels, putting them into a story you were never allowed to finish.",
+  "I'm sorry I turned your life before me into a case I had to solve."]},
+ {tag:"Your past",title:"Never mine to judge",body:[
+  "You told me you are not a slut and that you won't spend your life convincing me of that. You should never have had to say it.",
+  "Who you talked to and what you did before me was never mine to check, and you never owed me proof.",
+  "I'm sorry I made you defend yourself inside your own relationship."]},
+ {tag:"Tulips 🌷",title:"More sorries",html:`<p class="small">Tap each tulip.</p><div class="garden" id="garden"></div><div class="card" id="bubble">Pick a tulip…</div><p class="small" id="count">0 / ${garden.length} opened</p>`},
+ {tag:"The night I didn't stop",title:"Plainly",body:[
+  "You told me it hurt. You asked me to stop. I didn't stop.",
+  "That was wrong. No earlier conversation, and nothing I told myself afterwards, changes that. When you say stop, I stop. Always.",
+  "I'm sorry I didn't, and I'm sorry I brought it up afterwards like it was nothing. I can't undo it and I won't excuse it."]},
+ {tag:"What was real",title:"Thank you",body:[
+  "You were kind to me when I was low. You made me laugh. You planned beaches, kitchens, movies and small things with me, and you gave me your trust before you had any reason to.",
+  "I'm sorry I didn't hold it carefully."]},
+ {tag:"What I'm doing",title:"What I will do",body:[
+  "I will respect your space completely: no calls, no texts, no other numbers, no messages through anyone else.",
+  "And I'm going to get real help for the way my anxiety turns into control, so it doesn't land on someone else again."]},
+ {tag:"The end",title:"You don't have to answer",end:true,body:[
+  "No reply is expected. Nothing here is a question.",
+  "I hope your exams go well. I hope you eat properly, take your tablets, sleep, read in a coffee shop, and feel safe and free.",
+  "I'm sorry, Bhavani."]}
+];
+
+const app=document.getElementById('app'), dots=document.getElementById('dots');
+pages.forEach((p,i)=>{
+  const s=document.createElement('section'); s.className='stage';
+  if(p.cover){
+    s.innerHTML=`${teddySVG('big')}<h1>For ${TO}</h1><div class="card" style="text-align:center">An apology.<br>Nothing is being asked of you.</div><p class="small">Read only when you feel like it 🌷</p>`;
+  } else if(p.html){
+    s.innerHTML=`<div class="tag">${p.tag}</div><h2>${p.title}</h2>${p.html}`;
+  } else {
+    s.innerHTML=`<div class="tag">${p.tag}</div><h2>${p.title}</h2>${card(p.body)}`
+      +(p.end?`${tulipRow(5)}<p class="small">— ${FROM}</p>`:(i%3===1?tulipRow(3):''));
+  }
+  app.appendChild(s); dots.appendChild(document.createElement('i'));
+});
+
+/* build flip cards */
+const g=document.getElementById('grid');
+small.forEach(([e,t])=>g.insertAdjacentHTML('beforeend',`<div class="flip" onclick="this.classList.toggle('open')"><div class="in"><div class="face front">${e}</div><div class="face back">${t}</div></div></div>`));
+/* build garden */
+const gd=document.getElementById('garden'),bub=document.getElementById('bubble'),cnt=document.getElementById('count'),opened=new Set();
+garden.forEach((m,i)=>{
+  const d=document.createElement('div'); d.className='gt'; d.innerHTML=tulipSVG(...cols[i%cols.length]);
+  d.onclick=()=>{bub.classList.remove('pop');void bub.offsetWidth;bub.textContent=m;bub.classList.add('pop');d.classList.add('done');opened.add(i);cnt.textContent=opened.size+' / '+garden.length+' opened';};
+  gd.appendChild(d);
+});
+
+const stages=[...document.querySelectorAll('.stage')],back=document.getElementById('back'),next=document.getElementById('next');
+let cur=0;
+function go(n){if(n<0||n>=stages.length)return;cur=n;
+  stages.forEach((s,i)=>s.classList.toggle('active',i===n));
+  [...dots.children].forEach((d,i)=>d.classList.toggle('on',i===n));
+  back.disabled=n===0;next.disabled=n===stages.length-1;stages[n].scrollTop=0;}
+back.onclick=()=>go(cur-1);next.onclick=()=>go(cur+1);
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+go(0);
+
+const P=['🌷','🌸','🧸'];
+setInterval(()=>{const el=document.createElement('div');el.className='petal';el.textContent=P[Math.floor(Math.random()*3)];
+  el.style.left=Math.random()*100+'vw';el.style.fontSize=(14+Math.random()*14)+'px';el.style.animationDuration=(8+Math.random()*7)+'s';
+  document.getElementById('petals').appendChild(el);setTimeout(()=>el.remove(),15500);},900);
+</script>
+</body>
+</html>
